@@ -1,18 +1,15 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 import { useAuth } from "../Context/useAuth";
 import type { User, UserUpDateFormData } from "../types";
-import { API_URL } from "../config/api";
+import { api } from "../config/api";
+import toast from "react-hot-toast";
 
 export const useUsers = () => {
   const { token, login } = useAuth();
   const queryClient = useQueryClient();
 
-  // Get Users
   const fetchUsers = async (): Promise<User[]> => {
-    const res = await axios.get<User[]>(`${API_URL}/users`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await api.get<User[]>("/users");
     return res.data;
   };
 
@@ -27,18 +24,14 @@ export const useUsers = () => {
     enabled: !!token,
   });
 
-  // Delete User
   const deleteUser = useMutation({
-    mutationFn: (userId: number) =>
-      axios.delete(`${API_URL}/users/${userId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      }),
+    mutationFn: (userId: number) => api.delete(`/users/${userId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["usersList"] });
+      toast.success("کاربر حذف شد");
     },
   });
 
-  // Update User
   const updateUser = useMutation({
     mutationFn: async ({
       userId,
@@ -47,22 +40,18 @@ export const useUsers = () => {
       userId: number;
       data: UserUpDateFormData;
     }): Promise<User> => {
-      const res = await axios.patch<User>(
-        `${API_URL}/users/${userId}`,
-        data,
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
-      );
+      const res = await api.patch<User>(`/users/${userId}`, data);
       return res.data;
     },
     onSuccess: (updatedUser) => {
-      // کاربر به‌روزرسانی شد، کش را تازه می‌کنیم
       queryClient.invalidateQueries({ queryKey: ["usersList"] });
-      // آپدیت کردن اطلاعات کاربر لاگین شده
       if (token) {
         login(token, updatedUser);
       }
+      toast.success("اطلاعات به‌روزرسانی شد");
+    },
+    onError: () => {
+      toast.error("خطا در به‌روزرسانی اطلاعات");
     },
   });
 

@@ -9,22 +9,41 @@ import NotFound from "./Pages/NotFound/NotFound";
 import CategoryPage from "./Pages/Category/CategoryPage";
 import UserOrders from "./Pages/User/UserOrders";
 import UserInfos from "./Pages/User/UserInfos";
+import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute";
 
 const routes = [
-  // صفحات ثابت (باید قبل از روت‌های داینامیک باشند)
+  // صفحات عمومی
   { path: "/", element: <Home /> },
   { path: "/register", element: <Register /> },
   { path: "/login", element: <Login /> },
-  { path: "/cart", element: <Cart /> },
   { path: "/discounts", element: <DiscountProducts /> },
   { path: "/new-products", element: <NewProducts /> },
-  { path: "/سفارشات من", element: <UserOrders /> },
-  { path: "/داشبورد", element: <UserInfos /> },
 
-  // جزئیات محصول: /پیراهن/12  یا  /کفش روزمره/5
+  // سبد خرید — اختیاری: اگر می‌خواهی فقط برای لاگین‌شده باشد، داخل ProtectedRoute بگذار
+  { path: "/cart", element: <Cart /> },
+
+  // صفحات خصوصی (نیاز به لاگین)
+  {
+    path: "/سفارشات من",
+    element: (
+      <ProtectedRoute>
+        <UserOrders />
+      </ProtectedRoute>
+    ),
+  },
+  {
+    path: "/داشبورد",
+    element: (
+      <ProtectedRoute>
+        <UserInfos />
+      </ProtectedRoute>
+    ),
+  },
+
+  // جزئیات محصول
   { path: "/:category/:id", element: <ProductDetails /> },
 
-  // لیست دسته‌بندی: /پیراهن  یا  /کلاه
+  // لیست دسته‌بندی
   { path: "/:category", element: <CategoryPage /> },
 
   // ۴۰۴

@@ -1,9 +1,10 @@
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import { useCart } from "../Context/CartContext";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Order, CartItem, Product } from "../types";
-import { API_URL } from "../config/api";
+import { api } from "../config/api";
+import toast from "react-hot-toast";
 
 export default function useOrder(cart: CartItem[]) {
   const { clear } = useCart();
@@ -13,9 +14,8 @@ export default function useOrder(cart: CartItem[]) {
   return useMutation({
     mutationFn: async (order: Order) => {
       for (const item of cart) {
-        // get product
-        const productRes = await axios.get<Product>(
-          `${API_URL}/products/${item.productID}`
+        const productRes = await api.get<Product>(
+          `/products/${item.productID}`
         );
         const product = productRes.data;
 
@@ -23,36 +23,30 @@ export default function useOrder(cart: CartItem[]) {
           throw new Error(`موجودی محصول "${product.title}" کافی نیست`);
         }
 
-        await axios.patch(`${API_URL}/products/${item.productID}`, {
+        await api.patch(`/products/${item.productID}`, {
           quantity: product.quantity - item.quantity,
         });
       }
 
-      // create order
-      return await axios.post(`${API_URL}/orders`, order, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
+      return await api.post("/orders", order);
     },
     onSuccess: () => {
-      alert("سفارش با موفقیت ثبت شد!");
+      toast.success("سفارش با موفقیت ثبت شد");
       clear();
       queryClient.invalidateQueries();
-      navigate("/cart");
+      navigate("/سفارشات من");
     },
     onError: (error: unknown) => {
       console.error(error);
-
       let message = "خطا در ثبت سفارش";
-
       if (error instanceof Error) {
         message = error.message;
       } else if (error instanceof AxiosError) {
-        message = error.response?.data?.message || error.message;
+        message =
+          (error.response?.data as { message?: string })?.message ||
+          error.message;
       }
-
-      alert(message);
+      toast.error(message);
     },
   });
 }

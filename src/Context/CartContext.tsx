@@ -1,10 +1,9 @@
 import { createContext, useContext } from "react";
 import type { CartItem } from "../types";
 import { toast } from "react-hot-toast";
-import axios from "axios";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "./useAuth";
-import {API_URL} from "../config/api"
+import { api } from "../config/api";
 
 type CartContextType = {
   cart: CartItem[];
@@ -17,11 +16,6 @@ type CartContextType = {
 };
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
-
-const api = axios.create({
-  baseURL: API_URL,
-  withCredentials: true,
-});
 
 export const CartProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
