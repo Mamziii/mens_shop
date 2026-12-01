@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import SearchBox from "../SearchBox/SearchBox";
-import DesktopDropdown from "./DesktopDropdown";
+import DesktopDropdown from "./DeskTopDropDown";
 import {
   mainLinks,
   clothesCategory,
